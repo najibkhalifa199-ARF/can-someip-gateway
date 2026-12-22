@@ -1,0 +1,26 @@
+VERSION "1.0"
+
+NS_ :
+
+BS_:
+
+BU_: BrakeECU DoorECU Gateway
+
+BO_ 416 BrakeData: 6 BrakeECU
+ SG_ Checksum : 0|8@1+ (1,0) [0|255] "" Gateway
+ SG_ Counter : 8|4@1+ (1,0) [0|15] "" Gateway
+ SG_ VehicleSpeed : 16|16@1+ (0.01,0) [0|300] "km/h" Gateway
+ SG_ BrakePressed : 32|1@1+ (1,0) [0|1] "" Gateway
+
+BO_ 768 DoorStatus: 1 DoorECU
+ SG_ DoorLocked : 0|1@1+ (1,0) [0|1] "" Gateway
+
+BO_ 769 DoorCommand: 1 Gateway
+ SG_ LockRequest : 0|2@1+ (1,0) [0|2] "" DoorECU
+
+CM_ "Synthetic demo database. It does not describe a real vehicle.";
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_ "GenMsgCycleTime" BO_ 416 20;
+BA_ "GenMsgCycleTime" BO_ 768 200;
+VAL_ 769 LockRequest 0 "None" 1 "Unlock" 2 "Lock" ;

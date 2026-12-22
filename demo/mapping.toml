@@ -1,0 +1,64 @@
+# Which CAN signals become which SOME/IP services.
+# Payload of every event: the value, then one byte: 1 = valid, 0 = not valid.
+
+[[service]]
+name = "VehicleDynamics"
+id = 0x1234
+instance = 1
+version = 1
+
+  [[service.event]]
+  name = "SpeedChanged"
+  id = 0x8001
+  group = 1
+  signal = "BrakeData.VehicleSpeed"
+  type = "float32"
+  min_change = 0.5       # km/h; smaller changes are not sent
+  min_interval_ms = 50   # never faster than this
+  max_interval_ms = 500  # send again after this time, even with no change
+  timeout_ms = 100       # no good CAN frame for this long: the value is not valid
+
+  [[service.event]]
+  name = "BrakeStateChanged"
+  id = 0x8002
+  group = 1
+  signal = "BrakeData.BrakePressed"
+  type = "uint8"
+  max_interval_ms = 1000
+  timeout_ms = 100
+
+  [[service.method]]
+  name = "GetSpeed"
+  id = 0x0001
+  read = "BrakeData.VehicleSpeed"
+  type = "float32"
+  timeout_ms = 100
+
+[[service]]
+name = "DoorControl"
+id = 0x1235
+instance = 1
+version = 1
+
+  [[service.event]]
+  name = "DoorLockChanged"
+  id = 0x8001
+  group = 1
+  signal = "DoorStatus.DoorLocked"
+  type = "uint8"
+  max_interval_ms = 1000
+  timeout_ms = 1000
+
+  # Only signals with a "write" entry can be changed from Ethernet.
+  [[service.method]]
+  name = "SetDoorLock"
+  id = 0x0001
+  write = "DoorCommand.LockRequest"
+  type = "uint8"
+  allowed = [1, 2]       # 1 = unlock, 2 = lock
+
+# Messages with a checksum and a counter. Frames that fail the check are thrown away.
+[[protect]]
+message = "BrakeData"
+checksum = "Checksum"
+counter = "Counter"
